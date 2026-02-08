@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Example.Api.Extensions;
 using Example.Api.Features.People;
 using Example.Api.Handlers;
@@ -27,3 +28,8 @@ app.UseHttpsRedirection();
 app.AddPeople();
 
 app.Run();
+
+#pragma warning disable ASP0027 // Unnecessary public Program class declaration
+[ExcludeFromCodeCoverage]//exclude from code coverage as this is the entry point of the application and doesn't contain any logic to be tested
+public partial class Program;
+#pragma warning restore ASP0027 // Unnecessary public Program class declaration
