@@ -1,0 +1,14 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<ItemGroup>
+	  <Folder Include="Features\People\Repositories\Interfaces\" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <PackageReference Include="Bogus" />
+	  <PackageReference Include="FluentValidation" />
+	  <PackageReference Include="Microsoft.Extensions.Logging" />
+	  <PackageReference Include="OneOf" />
+	</ItemGroup>
+
+</Project>
