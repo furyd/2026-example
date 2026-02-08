@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RunSettings>
+  <RunConfiguration>
+    <EnvironmentVariables>
+      <FUNCTIONAL_TEST_BASE_URL>https://localhost:7270</FUNCTIONAL_TEST_BASE_URL>
+    </EnvironmentVariables>
+  </RunConfiguration>
+</RunSettings>
