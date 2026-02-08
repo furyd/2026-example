@@ -1,0 +1,17 @@
+<Solution>
+  <Folder Name="/Source/">
+    <Project Path="src/Example.Api/Example.Api.csproj" />
+    <Project Path="src/Example.Domain/Example.Domain.csproj" />
+  </Folder>
+  <Folder Name="/Tests/" />
+  <Folder Name="/Tests/Functional/">
+    <Project Path="tests/functional/Example.Api.FunctionalTests/Example.Api.FunctionalTests.csproj" />
+  </Folder>
+  <Folder Name="/Tests/Behaviour/">
+    <Project Path="tests/behaviour/Example.Api.BehaviourTests/Example.Api.BehaviourTests.csproj" />
+  </Folder>
+  <Folder Name="/Tests/Unit/">
+    <Project Path="tests/unit/Example.Api.UnitTests/Example.Api.UnitTests.csproj" />
+    <Project Path="tests/unit/Example.Domain.UnitTests/Example.Domain.UnitTests.csproj" />
+  </Folder>
+</Solution>
