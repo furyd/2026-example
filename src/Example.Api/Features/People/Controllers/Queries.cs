@@ -1,5 +1,4 @@
-﻿using Example.Api.Constants;
-using Example.Api.Features.People.Models.Responses;
+﻿using Example.Api.Features.People.Models.Responses;
 using Example.Api.Features.People.Services.Interfaces;
 using Example.Api.Models;
 using Example.Api.Processors;
@@ -21,7 +20,7 @@ internal static class Queries
         [AsParameters] ScrollParameters scrollParameters,
         CancellationToken cancellationToken = default)
     => await ResponseProcessor
-        .Scroll<PeopleScrollingResponseModel, PersonResponseModel>(
+        .Scroll(
             scrollParameters,
             service,
             loggerFactory.CreateLogger(nameof(Queries)),
@@ -36,7 +35,7 @@ internal static class Queries
         [AsParameters] PageParameters pageParameters,
         CancellationToken cancellationToken = default)
     => await ResponseProcessor
-        .Page<PeoplePagingResponseModel, PersonResponseModel>(
+        .Page(
             pageParameters,
             service,
             loggerFactory.CreateLogger(nameof(Queries)),
