@@ -37,8 +37,7 @@ internal static class Queries
         CancellationToken cancellationToken = default)
     => await ResponseProcessor
         .Page<PeoplePagingResponseModel, PersonResponseModel>(
-            pageParameters.PageNumber,
-            pageParameters.PageSize,
+            pageParameters,
             service,
             loggerFactory.CreateLogger(nameof(Queries)),
             cancellationToken);

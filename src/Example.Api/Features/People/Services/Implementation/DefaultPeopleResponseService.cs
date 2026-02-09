@@ -5,7 +5,6 @@ using Example.Api.Models;
 using Example.Domain.Features.People.Repositories.Interfaces;
 using Example.Domain.Features.People.Repositories.Models;
 using Microsoft.AspNetCore.DataProtection;
-using OneOf;
 
 namespace Example.Api.Features.People.Services.Implementation;
 
@@ -73,34 +72,6 @@ public class DefaultPeopleResponseService(
         return new PeoplePagingResponseModel(
             data,
             data.Results.Select(Map));
-    }
-
-    /// <summary>
-    /// Retrieves a page of people using paging parameters.
-    /// </summary>
-    /// <param name="pageNumber">The page number to request.</param>
-    /// <param name="pageSize">The number of items per page.</param>
-    /// <param name="cancellationToken">Cancellation token for the async operation.</param>
-    /// <returns>A paging response model or an exception.</returns>
-    public async Task<OneOf<PeoplePagingResponseModel, Exception>> Page(
-        int pageNumber,
-        int pageSize,
-        CancellationToken cancellationToken = default)
-    {
-        try
-        {
-            var parameters = new PageParameters(
-                pageNumber,
-                pageSize);
-            var result = await Page(
-                parameters,
-                cancellationToken);
-            return result;
-        }
-        catch (Exception exception)
-        {
-            return exception;
-        }
     }
 
     /// <inheritdoc />

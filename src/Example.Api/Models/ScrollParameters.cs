@@ -10,4 +10,4 @@ namespace Example.Api.Models;
 /// <param name="PageSize">The number of items per page.</param>
 /// <param name="Token">The protected continuation token from a prior response.</param>
 [ExcludeFromCodeCoverage]
-public record ScrollParameters([FromQuery(Name = QueryStrings.PageSize)] int PageSize, [FromHeader(Name = Headers.ScrollToken)] string? Token);
+public record ScrollParameters([FromQuery(Name = QueryStrings.PageSize)] int PageSize = 10, [FromHeader(Name = Headers.ScrollToken)] string? Token = null);

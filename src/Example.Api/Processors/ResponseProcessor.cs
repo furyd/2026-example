@@ -51,22 +51,16 @@ internal static class ResponseProcessor
     /// <returns>An HTTP result: 204 if empty or 200 with data and continuation token.</returns>
     internal static async Task<IResult> Scroll<TScrollResults, TOutput>(
         ScrollParameters parameters,
-        IScroll<TScrollResults> service,
+        IScroll<TScrollResults, TOutput> service,
         ILogger logger,
         CancellationToken cancellationToken = default)
     where TScrollResults : IScrollResults<TOutput>
     {
         var result = await service.Scroll(parameters, cancellationToken);
 
-        if (result.IsT1)
-        {
-            return ProcessException(result.AsT1);
-        }
+        ResponseProcessorLogger.LogQueryResultSuccess(logger, typeof(TOutput).Name);
 
-        ResponseProcessorLogger.LogQueryResultSuccess(
-            logger,
-            typeof(TOutput).Name);
-        return ScrollResult<TOutput>.Ok(result.AsT0);
+        return ScrollResult<TOutput>.Ok(result);
     }
 
     /// <summary>
@@ -81,7 +75,7 @@ internal static class ResponseProcessor
     /// <returns>An HTTP result: 204 if empty or 200 with data and paging links.</returns>
     internal static async Task<IResult> Page<TPageResults, TOutput>(
         PageParameters parameters,
-        Domain.Abstractions.Repositories.Interfaces.IPage<TPageResults> service,
+        IPage<TPageResults, TOutput> service,
         ILogger logger,
         CancellationToken cancellationToken = default)
         where TPageResults : Domain.Abstractions.Repositories.Interfaces.IPageResults<TOutput>
