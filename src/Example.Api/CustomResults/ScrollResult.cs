@@ -1,5 +1,5 @@
-﻿using Example.Api.Constants;
-using Example.Domain.Abstractions.Repositories.Interfaces;
+﻿using Example.Api.Abstractions;
+using Example.Api.Constants;
 
 namespace Example.Api.CustomResults;
 

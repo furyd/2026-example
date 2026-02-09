@@ -1,6 +1,5 @@
 ﻿using Example.Api.Features.People.Constants;
 using Example.Api.Features.People.Models.Requests;
-using Example.Api.Features.People.Validators;
 using Example.Api.Processors;
 using Example.Domain.Features.People.Repositories.Interfaces;
 using Example.Domain.Features.People.Services.Interfaces;
@@ -21,18 +20,13 @@ internal static class Commands
         [FromServices] ILoggerFactory loggerFactory,
         [FromBody] PersonRequest person,
         CancellationToken cancellationToken = default)
-    {
-        return await ResponseProcessor
-            .Create(
-                validator,
-                person,
-                RouteNames.GetById,
-                () => service.Create(
-                    person,
-                    cancellationToken),
-                loggerFactory.CreateLogger(nameof(Commands)),
-                cancellationToken);
-    }
+    => await ResponseProcessor
+        .Create(
+            person,
+            service,
+            RouteNames.GetById,
+            loggerFactory.CreateLogger(nameof(Commands)),
+            cancellationToken);
 
     /// <summary>
     /// Updates an existing person.
@@ -43,18 +37,13 @@ internal static class Commands
         [FromRoute] Guid id,
         [FromBody] PersonRequest person,
         CancellationToken cancellationToken = default)
-    {
-        return await ResponseProcessor
-            .Update(
-                validator,
-                person,
-                () => service.Update(
-                    id,
-                    person,
-                    cancellationToken),
-                loggerFactory.CreateLogger(nameof(Commands)),
-                cancellationToken);
-    }
+    => await ResponseProcessor
+        .Update<PersonRequest>(
+            id,
+            person,
+            service,
+            loggerFactory.CreateLogger(nameof(Commands)),
+            cancellationToken);
 
     /// <summary>
     /// Deletes a person.
@@ -64,13 +53,10 @@ internal static class Commands
         [FromServices] ILoggerFactory loggerFactory,
         [FromRoute] Guid id,
         CancellationToken cancellationToken = default)
-    {
-        return await ResponseProcessor
-            .Delete(
-                async () => await repository.Delete(
-                    id,
-                    cancellationToken),
-                loggerFactory.CreateLogger(nameof(Commands)),
-                cancellationToken);
-    }
+    => await ResponseProcessor
+        .Delete(
+            id,
+            repository,
+            loggerFactory.CreateLogger(nameof(Commands)),
+            cancellationToken);
 }

@@ -20,16 +20,13 @@ internal static class Queries
         [FromQuery(Name = QueryStrings.PageSize)] int pageSize = 10,
         [FromHeader(Name = Headers.ScrollToken)] string? token = null,
         CancellationToken cancellationToken = default)
-    {
-        return await ResponseProcessor
-            .Scroll<PeopleScrollingResponseModel, PersonResponseModel>(
-                () => service.Scroll(
-                    pageSize,
-                    token,
-                    cancellationToken),
-                loggerFactory.CreateLogger(nameof(Queries)),
-                cancellationToken);
-    }
+    => await ResponseProcessor
+        .Scroll<PeopleScrollingResponseModel, PersonResponseModel>(
+            pageSize,
+            token,
+            service,
+            loggerFactory.CreateLogger(nameof(Queries)),
+            cancellationToken);
 
     /// <summary>
     /// Lists all people using paging.
@@ -40,16 +37,13 @@ internal static class Queries
         [FromQuery(Name = QueryStrings.PageNumber)] int pageNumber,
         [FromQuery(Name = QueryStrings.PageSize)] int pageSize = 10,
         CancellationToken cancellationToken = default)
-    {
-        return await ResponseProcessor
-            .Page<PeoplePagingResponseModel, PersonResponseModel>(
-                () => service.Page(
-                    pageNumber,
-                    pageSize,
-                    cancellationToken),
-                loggerFactory.CreateLogger(nameof(Queries)),
-                cancellationToken);
-    }
+    => await ResponseProcessor
+        .Page<PeoplePagingResponseModel, PersonResponseModel>(
+            pageNumber,
+            pageSize,
+            service,
+            loggerFactory.CreateLogger(nameof(Queries)),
+            cancellationToken);
 
     /// <summary>
     /// Gets a person by their unique identifier.
@@ -59,15 +53,12 @@ internal static class Queries
         [FromServices] ILoggerFactory loggerFactory,
         [FromRoute] Guid id,
         CancellationToken cancellationToken = default)
-    {
-        return await ResponseProcessor
-            .Query(
-                service.RetrieveById(
-                    id,
-                    cancellationToken),
-                loggerFactory.CreateLogger(nameof(Queries)),
-                cancellationToken);
-    }
+    => await ResponseProcessor
+        .Query<Guid, PersonResponseModel>(
+            id,
+            service,
+            loggerFactory.CreateLogger(nameof(Queries)),
+            cancellationToken);
 
     /// <summary>
     /// Gets a person by an alternative identifier.
@@ -77,13 +68,10 @@ internal static class Queries
         [FromServices] ILoggerFactory loggerFactory,
         [FromRoute] string governmentId,
         CancellationToken cancellationToken = default)
-    {
-        return await ResponseProcessor
-            .Query(
-                service.RetrieveById(
-                    governmentId,
-                    cancellationToken),
-                loggerFactory.CreateLogger(nameof(Queries)),
-                cancellationToken);
-    }
+    => await ResponseProcessor
+        .Query<string, PersonResponseModel>(
+            governmentId,
+            service,
+            loggerFactory.CreateLogger(nameof(Queries)),
+            cancellationToken);
 }

@@ -1,4 +1,4 @@
-namespace Example.Domain.Abstractions.Repositories.Interfaces;
+namespace Example.Api.Abstractions;
 
 /// <summary>
 /// Represents paginated results with a continuation token for scrolling through large datasets.

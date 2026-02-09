@@ -1,4 +1,4 @@
-﻿using Example.Domain.Abstractions.Repositories.Interfaces;
+﻿using Example.Api.Abstractions;
 
 namespace Example.Api.Features.People.Models.Responses;
 
