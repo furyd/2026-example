@@ -19,14 +19,17 @@ Feature: People endpoints
   Scenario: Scroll with invalid token returns server error
     When I request the scroll page with an invalid token
     Then the response status code should be 400
+    And the response should include validation errors for "Token"
 
   Scenario: Scroll with page size zero returns bad request
     When I request the first scroll page with page size 0
     Then the response status code should be 400
+    And the response should include validation errors for "PageSize"
 
   Scenario: Scroll with negative page size returns bad request
     When I request the first scroll page with page size -1
     Then the response status code should be 400
+    And the response should include validation errors for "PageSize"
 
   Scenario: Scroll end of dataset returns no content
     When I request the full scroll page with page size 1000
@@ -41,13 +44,9 @@ Feature: People endpoints
     And the response should include people results
     And the paging links should include page size 5
 
-  Scenario: Paging without query parameters returns bad request
+  Scenario: Paging without query parameters returns results
     When I request page 1 without query parameters
-    Then the response status code should be 400
-
-  Scenario: Paging with unrelated query parameters returns bad request
-    When I request page 1 with unrelated query parameters
-    Then the response status code should be 400
+    Then the response status code should be 200
 
   Scenario: Paging with invalid page size returns bad request
     When I request page 1 with invalid page size
@@ -56,10 +55,12 @@ Feature: People endpoints
   Scenario: Paging with page number zero returns bad request
     When I request page 0 with page size 5
     Then the response status code should be 400
+    And the response should include validation errors for "PageNumber"
 
   Scenario: Paging with negative page number returns bad request
     When I request page -1 with page size 5
     Then the response status code should be 400
+    And the response should include validation errors for "PageNumber"
 
   Scenario: Paging with page number 2 includes prev and next links
     When I request page 2 with page size 5
@@ -75,10 +76,12 @@ Feature: People endpoints
   Scenario: Paging with page size zero returns server error
     When I request page 1 with page size 0
     Then the response status code should be 400
+    And the response should include validation errors for "PageSize"
 
   Scenario: Paging with negative page size returns bad request
     When I request page 1 with page size -5
     Then the response status code should be 400
+    And the response should include validation errors for "PageSize"
 
   Scenario: Get by id returns a person
     Given an existing person is available

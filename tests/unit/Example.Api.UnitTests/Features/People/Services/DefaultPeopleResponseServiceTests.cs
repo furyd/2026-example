@@ -1,10 +1,9 @@
 using Example.Api.Features.People.Services.Implementation;
-using Example.Api.Validators;
+using Example.Api.Models;
 using Example.Domain.Abstractions.Repositories.Interfaces;
 using Example.Domain.Features.People.Repositories.Interfaces;
 using Example.Domain.Features.People.Repositories.Models;
 using FluentAssertions;
-using FluentValidation;
 using Microsoft.AspNetCore.DataProtection;
 
 namespace Example.Api.UnitTests.Features.People.Services;
@@ -41,27 +40,14 @@ public class DefaultPeopleResponseServiceTests
     }
 
     [Fact]
-    public async Task Page_WhenValidationFails_ReturnsValidationException()
-    {
-        var repository = new StubPeopleReadRepository();
-        var service = CreateService(repository);
-
-        var result = await service.Page(0, 10, CancellationToken.None);
-
-        result.IsT1.Should().BeTrue();
-        result.AsT1.Should().BeOfType<ValidationException>();
-    }
-
-    [Fact]
     public async Task Page_WhenEmptyResults_ReturnsEmptyResponse()
     {
         var repository = new StubPeopleReadRepository(pageResults: CreatePageResults([]));
         var service = CreateService(repository);
 
-        var result = await service.Page(1, 10, CancellationToken.None);
+        var result = await service.Page(new PageParameters(), CancellationToken.None);
 
-        result.IsT0.Should().BeTrue();
-        result.AsT0.Results.Should().BeEmpty();
+        result.Results.Should().BeEmpty();
     }
 
     [Fact]
@@ -71,28 +57,15 @@ public class DefaultPeopleResponseServiceTests
         var repository = new StubPeopleReadRepository(pageResults: CreatePageResults([person]));
         var service = CreateService(repository);
 
-        var result = await service.Page(2, 5, CancellationToken.None);
+        var result = await service.Page(new PageParameters(2, 5), CancellationToken.None);
 
-        result.IsT0.Should().BeTrue();
-        result.AsT0.CurrentPage.Should().Be(2);
-        result.AsT0.PageSize.Should().Be(5);
-        result.AsT0.PageCount.Should().Be(3);
-        result.AsT0.Results.Should().ContainSingle();
-        result.AsT0.Results[0].GivenName.Should().Be(person.GivenName);
-        result.AsT0.Results[0].FamilyName.Should().Be(person.FamilyName);
-        result.AsT0.Results[0].GovernmentId.Should().Be(person.GovernmentId);
-    }
-
-    [Fact]
-    public async Task Scroll_WhenValidationFails_ReturnsValidationException()
-    {
-        var repository = new StubPeopleReadRepository();
-        var service = CreateService(repository);
-
-        var result = await service.Scroll(10, "invalid-token", CancellationToken.None);
-
-        result.IsT1.Should().BeTrue();
-        result.AsT1.Should().BeOfType<ValidationException>();
+        result.CurrentPage.Should().Be(2);
+        result.PageSize.Should().Be(5);
+        result.PageCount.Should().Be(3);
+        result.Results.Should().ContainSingle();
+        result.Results[0].GivenName.Should().Be(person.GivenName);
+        result.Results[0].FamilyName.Should().Be(person.FamilyName);
+        result.Results[0].GovernmentId.Should().Be(person.GovernmentId);
     }
 
     [Fact]
@@ -101,11 +74,10 @@ public class DefaultPeopleResponseServiceTests
         var repository = new StubPeopleReadRepository(scrollResults: []);
         var service = CreateService(repository);
 
-        var result = await service.Scroll(10, null, CancellationToken.None);
+        var result = await service.Scroll(new ScrollParameters(), CancellationToken.None);
 
-        result.IsT0.Should().BeTrue();
-        result.AsT0.Results.Should().BeEmpty();
-        result.AsT0.Token.Should().BeNull();
+        result.Results.Should().BeEmpty();
+        result.Token.Should().BeNull();
     }
 
     [Fact]
@@ -122,15 +94,47 @@ public class DefaultPeopleResponseServiceTests
         var repository = new StubPeopleReadRepository(scrollResults: results);
         var service = CreateService(repository, provider);
 
-        var result = await service.Scroll(5, token, CancellationToken.None);
+        var result = await service.Scroll(new ScrollParameters(5, token), CancellationToken.None);
 
-        result.IsT0.Should().BeTrue();
         repository.LastRowId.Should().Be(10);
         repository.LastPageSize.Should().Be(5);
-        var returnedToken = result.AsT0.Token;
+        var returnedToken = result.Token;
         returnedToken.Should().NotBeNull();
         var unprotected = protector.Unprotect(returnedToken);
         unprotected.Should().Be("12");
+    }
+
+    [Fact]
+    public async Task Page_WhenCalled_PassesParametersToRepository()
+    {
+        var repository = new StubPeopleReadRepository();
+        var service = CreateService(repository);
+        var parameters = new PageParameters(3, 25);
+
+        await service.Page(parameters, CancellationToken.None);
+
+        repository.LastPageParameters.Should().NotBeNull();
+        repository.LastPageParameters!.PageNumber.Should().Be(3);
+        repository.LastPageParameters.PageSize.Should().Be(25);
+    }
+
+    [Fact]
+    public async Task Scroll_WhenTokenUnprotectsToNonInteger_UsesNullRowId()
+    {
+        var provider = DataProtectionProvider.Create("Example.Api.UnitTests");
+        var protector = provider.CreateProtector(ScrollTokenPurpose);
+        var token = protector.Protect("not-an-int");
+        var results = new List<Person>
+        {
+            CreatePerson(20, "Anita", "Borg", "GOV-5")
+        };
+        var repository = new StubPeopleReadRepository(scrollResults: results);
+        var service = CreateService(repository, provider);
+
+        var result = await service.Scroll(new ScrollParameters(5, token), CancellationToken.None);
+
+        repository.LastRowId.Should().BeNull();
+        result.Results.Should().ContainSingle();
     }
 
     private static DefaultPeopleResponseService CreateService(
@@ -138,10 +142,7 @@ public class DefaultPeopleResponseServiceTests
         IDataProtectionProvider? provider = null)
     {
         var dataProtectionProvider = provider ?? DataProtectionProvider.Create("Example.Api.UnitTests");
-        var pageValidator = new PageParametersValidator();
-        var scrollValidator = new ScrollParametersValidator(dataProtectionProvider);
-
-        return new DefaultPeopleResponseService(repository, dataProtectionProvider, pageValidator, scrollValidator);
+        return new DefaultPeopleResponseService(repository, dataProtectionProvider);
     }
 
     private static Person CreatePerson(int rowId, string givenName, string familyName, string governmentId)
@@ -182,6 +183,8 @@ public class DefaultPeopleResponseServiceTests
 
         public int LastPageSize { get; private set; }
 
+        public IPageParameters? LastPageParameters { get; private set; }
+
         public Task<List<Person>> Scroll(int? rowId, int pageSize, CancellationToken cancellationToken = default)
         {
             LastRowId = rowId;
@@ -191,6 +194,7 @@ public class DefaultPeopleResponseServiceTests
 
         public Task<PagingPeople> Page(IPageParameters parameters, CancellationToken cancellationToken = default)
         {
+            LastPageParameters = parameters;
             return Task.FromResult(_pageResults);
         }
 

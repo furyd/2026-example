@@ -449,6 +449,30 @@ public sealed class PeopleStepDefinitions : IDisposable
     }
 
     /// <summary>
+    /// Asserts the response includes validation errors for the specified field.
+    /// </summary>
+    /// <param name="fieldName">The expected field name.</param>
+    [Then("the response should include validation errors for {string}")]
+    public async Task ThenTheResponseShouldIncludeValidationErrorsFor(string fieldName)
+    {
+        _lastResponse.Should().NotBeNull();
+        var content = await _lastResponse!.Content.ReadAsStringAsync();
+
+        content.Should().NotBeNullOrWhiteSpace();
+
+        using var document = JsonDocument.Parse(content);
+        var errors = FindPropertyIgnoreCase(document.RootElement, "errors");
+
+        errors.HasValue.Should().BeTrue();
+
+        var fieldErrors = FindPropertyIgnoreCase(errors!.Value, fieldName);
+
+        fieldErrors.HasValue.Should().BeTrue();
+        fieldErrors!.Value.ValueKind.Should().Be(JsonValueKind.Array);
+        fieldErrors.Value.GetArrayLength().Should().BeGreaterThan(0);
+    }
+
+    /// <summary>
     /// Asserts the response does not contain a scroll token header.
     /// </summary>
     [Then("the response should not include a scroll token header")]
@@ -597,6 +621,19 @@ public sealed class PeopleStepDefinitions : IDisposable
         _lastResponse!.Headers.Contains("Link").Should().BeTrue();
 
         return string.Join(",", _lastResponse.Headers.GetValues("Link"));
+    }
+
+    private static JsonElement? FindPropertyIgnoreCase(JsonElement element, string propertyName)
+    {
+        foreach (var property in element.EnumerateObject())
+        {
+            if (string.Equals(property.Name, propertyName, StringComparison.OrdinalIgnoreCase))
+            {
+                return property.Value;
+            }
+        }
+
+        return null;
     }
 
     /// <summary>
