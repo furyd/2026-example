@@ -1,5 +1,7 @@
 ﻿using Example.Api.Features.People.Constants;
 using Example.Api.Features.People.Controllers;
+using Example.Api.Features.People.Filters;
+using Example.Api.Features.People.Models.Requests;
 using Example.Api.Features.People.Services.Implementation;
 using Example.Api.Features.People.Services.Interfaces;
 using Example.Api.Features.People.Validators;
@@ -87,6 +89,7 @@ internal static class ComposeDependencies
             .Accepts<PersonRequest>(System.Net.Mime.MediaTypeNames.Application.Json)
             .Produces(StatusCodes.Status201Created)
             .ProducesProblem(StatusCodes.Status400BadRequest)
+            .AddEndpointFilter<ValidationFilter>();
 
         app.MapPut(
             Routes.Update,
@@ -98,6 +101,7 @@ internal static class ComposeDependencies
             .Accepts<PersonRequest>(System.Net.Mime.MediaTypeNames.Application.Json)
             .Produces(StatusCodes.Status204NoContent)
             .ProducesProblem(StatusCodes.Status400BadRequest)
+            .AddEndpointFilter<ValidationFilter>();
 
         app.MapDelete(
             Routes.Delete,

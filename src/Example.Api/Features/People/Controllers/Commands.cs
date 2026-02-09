@@ -18,7 +18,6 @@ internal static class Commands
     /// </summary>
     internal static async Task<IResult> Create(
         [FromServices] IPeopleService service,
-        [FromServices] PersonRequestValidator validator,
         [FromServices] ILoggerFactory loggerFactory,
         [FromBody] PersonRequest person,
         CancellationToken cancellationToken = default)
@@ -40,7 +39,6 @@ internal static class Commands
     /// </summary>
     internal static async Task<IResult> Update(
         [FromServices] IPeopleService service,
-        [FromServices] PersonRequestValidator validator,
         [FromServices] ILoggerFactory loggerFactory,
         [FromRoute] Guid id,
         [FromBody] PersonRequest person,
