@@ -2,10 +2,8 @@
 using Example.Api.Features.People.Models.Responses;
 using Example.Api.Features.People.Services.Interfaces;
 using Example.Api.Models;
-using Example.Api.Validators;
 using Example.Domain.Features.People.Repositories.Interfaces;
 using Example.Domain.Features.People.Repositories.Models;
-using FluentValidation;
 using Microsoft.AspNetCore.DataProtection;
 using OneOf;
 
@@ -16,13 +14,9 @@ namespace Example.Api.Features.People.Services.Implementation;
 /// </summary>
 /// <param name="repository">Repository used to retrieve people.</param>
 /// <param name="provider">Data protection provider for scroll tokens.</param>
-/// <param name="pageParametersValidator">Validator for paging parameters.</param>
-/// <param name="scrollParametersValidator">Validator for scroll parameters.</param>
 public class DefaultPeopleResponseService(
     IPeopleReadRepository repository,
-    IDataProtectionProvider provider,
-    PageParametersValidator pageParametersValidator,
-    ScrollParametersValidator scrollParametersValidator) : IPeopleResponseService
+    IDataProtectionProvider provider) : IPeopleResponseService
 {
     /// <inheritdoc />
     public async Task<PersonResponseModel?> RetrieveById(
@@ -61,24 +55,10 @@ public class DefaultPeopleResponseService(
     }
 
     /// <inheritdoc />
-    public async Task<OneOf<PeoplePagingResponseModel, Exception>> Page(
-        int pageNumber,
-        int pageSize,
+    public async Task<PeoplePagingResponseModel> Page(
+        PageParameters parameters,
         CancellationToken cancellationToken = default)
     {
-        var parameters = new PageParameters(
-            pageNumber,
-            pageSize);
-
-        var validationResult = await pageParametersValidator.ValidateAsync(
-            parameters,
-            cancellationToken);
-
-        if (!validationResult.IsValid)
-        {
-            return new ValidationException(validationResult.Errors);
-        }
-
         var data = await repository.Page(
             parameters,
             cancellationToken);
@@ -95,31 +75,45 @@ public class DefaultPeopleResponseService(
             data.Results.Select(Map));
     }
 
-    /// <inheritdoc />
-    public async Task<OneOf<PeopleScrollingResponseModel, Exception>> Scroll(
+    /// <summary>
+    /// Retrieves a page of people using paging parameters.
+    /// </summary>
+    /// <param name="pageNumber">The page number to request.</param>
+    /// <param name="pageSize">The number of items per page.</param>
+    /// <param name="cancellationToken">Cancellation token for the async operation.</param>
+    /// <returns>A paging response model or an exception.</returns>
+    public async Task<OneOf<PeoplePagingResponseModel, Exception>> Page(
+        int pageNumber,
         int pageSize,
-        string? token = null,
         CancellationToken cancellationToken = default)
     {
-        var parameters = new ScrollParameters(
-            pageSize,
-            token);
-
-        var validationResult = await scrollParametersValidator.ValidateAsync(
-            parameters,
-            cancellationToken);
-
-        if (!validationResult.IsValid)
+        try
         {
-            return new ValidationException(validationResult.Errors);
+            var parameters = new PageParameters(
+                pageNumber,
+                pageSize);
+            var result = await Page(
+                parameters,
+                cancellationToken);
+            return result;
         }
+        catch (Exception exception)
+        {
+            return exception;
+        }
+    }
 
+    /// <inheritdoc />
+    public async Task<PeopleScrollingResponseModel> Scroll(
+        ScrollParameters parameters,
+        CancellationToken cancellationToken = default)
+    {
         int? rowId = null;
         var protector = provider.CreateProtector(ProtectionPurposes.ScrollToken);
 
-        if (token is not null)
+        if (parameters.Token is not null)
         {
-            var unprotected = protector.Unprotect(token);
+            var unprotected = protector.Unprotect(parameters.Token);
 
             if (int.TryParse(
                 unprotected,
@@ -131,7 +125,7 @@ public class DefaultPeopleResponseService(
 
         var data = await repository.Scroll(
             rowId,
-            pageSize,
+            parameters.PageSize,
             cancellationToken);
 
         if (data.Count == 0)
@@ -141,7 +135,7 @@ public class DefaultPeopleResponseService(
                 []);
         }
 
-        token = protector.Protect(data[^1].RowId.ToString());
+        var token = protector.Protect(data[^1].RowId.ToString());
 
         return new PeopleScrollingResponseModel(
             token,

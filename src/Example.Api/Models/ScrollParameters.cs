@@ -1,4 +1,6 @@
-﻿using System.Diagnostics.CodeAnalysis;
+﻿using Example.Api.Constants;
+using Microsoft.AspNetCore.Mvc;
+using System.Diagnostics.CodeAnalysis;
 
 namespace Example.Api.Models;
 
@@ -8,4 +10,4 @@ namespace Example.Api.Models;
 /// <param name="PageSize">The number of items per page.</param>
 /// <param name="Token">The protected continuation token from a prior response.</param>
 [ExcludeFromCodeCoverage]
-public record ScrollParameters(int PageSize, string? Token);
+public record ScrollParameters([FromQuery(Name = QueryStrings.PageSize)] int PageSize, [FromHeader(Name = Headers.ScrollToken)] string? Token);

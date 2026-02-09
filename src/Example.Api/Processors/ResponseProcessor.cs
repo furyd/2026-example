@@ -1,5 +1,6 @@
 ﻿using Example.Api.Abstractions;
 using Example.Api.CustomResults;
+using Example.Api.Models;
 using Example.Domain.Abstractions.Services.Interfaces;
 using FluentValidation;
 
@@ -43,21 +44,19 @@ internal static class ResponseProcessor
     /// </summary>
     /// <typeparam name="TScrollResults">The scroll results type containing token and data.</typeparam>
     /// <typeparam name="TOutput">The type of entities in the results.</typeparam>
-    /// <param name="pageSize">Size of page.</param>
-    /// <param name="token">Optional continuation token, returns first set of records if null.</param>
+    /// <param name="parameters">Parameter object for scrolling.</param>
     /// <param name="service">Service handling the scrolling.</param>
     /// <param name="logger">The logger instance.</param>
     /// <param name="cancellationToken">Cancellation token for the async operation.</param>
     /// <returns>An HTTP result: 204 if empty or 200 with data and continuation token.</returns>
     internal static async Task<IResult> Scroll<TScrollResults, TOutput>(
-        int pageSize,
-        string? token,
+        ScrollParameters parameters,
         IScroll<TScrollResults> service,
         ILogger logger,
         CancellationToken cancellationToken = default)
     where TScrollResults : IScrollResults<TOutput>
     {
-        var result = await service.Scroll(pageSize, token, cancellationToken);
+        var result = await service.Scroll(parameters, cancellationToken);
 
         if (result.IsT1)
         {
@@ -75,30 +74,25 @@ internal static class ResponseProcessor
     /// </summary>
     /// <typeparam name="TPageResults">The page results type containing items and metadata.</typeparam>
     /// <typeparam name="TOutput">The type of entities in the results.</typeparam>
-    /// <param name="pageNumber">Number of page to retrieve.</param>
-    /// <param name="pageSize">Size of page.</param>
+    /// <param name="parameters">Parameter object for paging.</param>
     /// <param name="service">Service handling pagination.</param>
     /// <param name="logger">The logger instance.</param>
     /// <param name="cancellationToken">Cancellation token for the async operation.</param>
     /// <returns>An HTTP result: 204 if empty or 200 with data and paging links.</returns>
     internal static async Task<IResult> Page<TPageResults, TOutput>(
-        int pageNumber,
-        int pageSize,
-        IPage<TPageResults> service,
+        PageParameters parameters,
+        Domain.Abstractions.Repositories.Interfaces.IPage<TPageResults> service,
         ILogger logger,
         CancellationToken cancellationToken = default)
         where TPageResults : Domain.Abstractions.Repositories.Interfaces.IPageResults<TOutput>
     {
-        var result = await service.Page(pageNumber, pageSize, cancellationToken);
-
-        if (result.IsT1)
-        {
-            return ProcessException(result.AsT1);
-        }
+        var result = await service.Page(
+            parameters,
+            cancellationToken);
 
         ResponseProcessorLogger.LogQueryResultSuccess(logger, typeof(TOutput).Name);
 
-        return PageResult<TOutput>.Ok(result.AsT0);
+        return PageResult<TOutput>.Ok(result);
     }
 
     /// <summary>

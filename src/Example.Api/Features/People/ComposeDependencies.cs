@@ -5,6 +5,7 @@ using Example.Api.Features.People.Models.Requests;
 using Example.Api.Features.People.Services.Implementation;
 using Example.Api.Features.People.Services.Interfaces;
 using Example.Api.Features.People.Validators;
+using Example.Api.Filters;
 using Example.Domain.Features.People.Repositories.Implementation;
 using Example.Domain.Features.People.Repositories.Interfaces;
 using Example.Domain.Features.People.Services.Implementation;
@@ -47,7 +48,8 @@ internal static class ComposeDependencies
             .WithSummary("Retrieve all people via scrolling")
             .WithDescription("Returns a scrolling list of all people in the system.")
             .Produces(StatusCodes.Status200OK)
-            .Produces(StatusCodes.Status204NoContent);
+            .Produces(StatusCodes.Status204NoContent)
+            .AddEndpointFilter<ScrollingValidationFilter>();
 
         app.MapGet(
             Routes.ListByPaging,
@@ -57,7 +59,8 @@ internal static class ComposeDependencies
             .WithSummary("Retrieve all people via paging")
             .WithDescription("Returns a paged list of all people in the system.")
             .Produces(StatusCodes.Status200OK)
-            .Produces(StatusCodes.Status204NoContent);
+            .Produces(StatusCodes.Status204NoContent)
+            .AddEndpointFilter<PagingValidationFilter>();
 
         app.MapGet(
             Routes.GetById,

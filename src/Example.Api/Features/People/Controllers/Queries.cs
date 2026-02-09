@@ -1,6 +1,7 @@
 ﻿using Example.Api.Constants;
 using Example.Api.Features.People.Models.Responses;
 using Example.Api.Features.People.Services.Interfaces;
+using Example.Api.Models;
 using Example.Api.Processors;
 using Microsoft.AspNetCore.Mvc;
 
@@ -17,13 +18,11 @@ internal static class Queries
     internal static async Task<IResult> Scroll(
         [FromServices] IPeopleResponseService service,
         [FromServices] ILoggerFactory loggerFactory,
-        [FromQuery(Name = QueryStrings.PageSize)] int pageSize = 10,
-        [FromHeader(Name = Headers.ScrollToken)] string? token = null,
+        [AsParameters] ScrollParameters scrollParameters,
         CancellationToken cancellationToken = default)
     => await ResponseProcessor
         .Scroll<PeopleScrollingResponseModel, PersonResponseModel>(
-            pageSize,
-            token,
+            scrollParameters,
             service,
             loggerFactory.CreateLogger(nameof(Queries)),
             cancellationToken);
@@ -34,13 +33,12 @@ internal static class Queries
     internal static async Task<IResult> Page(
         [FromServices] IPeopleResponseService service,
         [FromServices] ILoggerFactory loggerFactory,
-        [FromQuery(Name = QueryStrings.PageNumber)] int pageNumber,
-        [FromQuery(Name = QueryStrings.PageSize)] int pageSize = 10,
+        [AsParameters] PageParameters pageParameters,
         CancellationToken cancellationToken = default)
     => await ResponseProcessor
         .Page<PeoplePagingResponseModel, PersonResponseModel>(
-            pageNumber,
-            pageSize,
+            pageParameters.PageNumber,
+            pageParameters.PageSize,
             service,
             loggerFactory.CreateLogger(nameof(Queries)),
             cancellationToken);

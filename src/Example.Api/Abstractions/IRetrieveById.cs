@@ -1,4 +1,4 @@
-﻿namespace Example.Domain.Abstractions.Services.Interfaces;
+﻿namespace Example.Api.Abstractions;
 
 public interface IRetrieveById<in TKey, TModel>
 {

@@ -21,5 +21,5 @@ public class PeoplePagingResponseModel(
     public int PageCount { get; } = pageResults.PageCount;
 
     /// <inheritdoc />
-    public List<PersonResponseModel> Results { get; } = people.ToList();
+    public List<PersonResponseModel> Results { get; } = [.. people];
 }

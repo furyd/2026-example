@@ -3,7 +3,7 @@ using Example.Api.Features.People.Validators;
 
 namespace Example.Api.Features.People.Filters;
 
-public class ValidationFilter : IEndpointFilter
+internal class ValidationFilter : IEndpointFilter
 {
     public async ValueTask<object?> InvokeAsync(EndpointFilterInvocationContext context, EndpointFilterDelegate next)
     {
