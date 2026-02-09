@@ -84,8 +84,9 @@ internal static class ComposeDependencies
             .WithTags("People")
             .WithSummary("Create a new person")
             .WithDescription("Creates a new person with the provided information.")
+            .Accepts<PersonRequest>(System.Net.Mime.MediaTypeNames.Application.Json)
             .Produces(StatusCodes.Status201Created)
-            .ProducesProblem(StatusCodes.Status400BadRequest);
+            .ProducesProblem(StatusCodes.Status400BadRequest)
 
         app.MapPut(
             Routes.Update,
@@ -94,8 +95,9 @@ internal static class ComposeDependencies
             .WithTags("People")
             .WithSummary("Update an existing person")
             .WithDescription("Updates the person with the specified ID using the provided information.")
+            .Accepts<PersonRequest>(System.Net.Mime.MediaTypeNames.Application.Json)
             .Produces(StatusCodes.Status204NoContent)
-            .ProducesProblem(StatusCodes.Status400BadRequest);
+            .ProducesProblem(StatusCodes.Status400BadRequest)
 
         app.MapDelete(
             Routes.Delete,
